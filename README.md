@@ -47,14 +47,19 @@ Put the stock widgets back, then remove the plugin:
 omarchy plugin remove io.github.coryabarnes.time-weather
 ```
 
-The restore script puts the Clock, World clock and Weather back where they
-were, with your cities, people and clock format as they are now. Everything
-else in your settings stays as it is today; nothing is rolled back to the
-copy from before the install.
+The restore script puts the stock widgets this one replaced back where they
+were, with your cities, people and clock format as they are now. A stock
+widget you have already put back yourself stays where you put it, and one
+your bar never had is not added. Everything else in your settings stays as
+it is today; nothing is rolled back to the copy from before the install.
 
 If you switched your bar with the command in the version 1.1 README, the
 restore script reads where the stock widgets were, and their own settings,
-from the `shell.json.bak.before-time-weather` copy that command made.
+from the `shell.json.bak.before-time-weather` copy that command made. Only
+when nothing was recorded and there is no such copy does it fall back to
+the Clock, World clock and Weather where Omarchy ships them.
+
+The scripts have tests: `tests/run.sh` runs them against temporary files.
 
 If you added the hotkeys below, delete those two lines from
 `~/.config/hypr/bindings.lua` as well.

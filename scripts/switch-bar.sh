@@ -15,9 +15,11 @@ check_config
 stock=$(stock_entries_in "$CONFIG")
 mine=$(jq --arg id "$ID" '[.bar.layout[][] | select(.id == $id)] | length' "$CONFIG")
 
+# A bar switched by version 1.1 has nothing recorded; recover it first.
+recover_saved_from_backup
+
 if [[ $stock == "[]" ]]; then
   if (( mine > 0 )); then
-    recover_saved_from_backup
     echo "Time & Weather is already on the bar and the stock widgets are off it."
   else
     echo "Neither Time & Weather nor the stock widgets are on the bar. Add it with:"

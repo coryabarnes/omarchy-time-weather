@@ -55,18 +55,22 @@ stock_entries_in() {
 
 # Version 1.1 switched the bar with a command in the README that kept only a
 # full copy of the old settings, shell.json.bak.before-time-weather, and
-# recorded nothing else. When nothing is recorded and the stock widgets are
-# off the bar, read where they were, and their own settings, from that copy
-# (or from this script's own first copy), and record it for restore-bar.sh.
+# recorded nothing else. When this widget is on the bar and nothing is
+# recorded, read where the stock widgets were, and their own settings, from
+# that copy (or from this script's own first copy), and record it for
+# restore-bar.sh. A stock widget that is back on the bar already is left out:
+# it stays where its owner put it.
 recover_saved_from_backup() {
   [[ -s $SAVED ]] && jq -e 'type == "array" and length > 0' "$SAVED" >/dev/null 2>&1 && return 0
-  [[ $(stock_entries_in "$CONFIG") == "[]" ]] || return 0
+  jq -e --arg id "$ID" '[.bar.layout[][] | select(.id == $id)] | length > 0' "$CONFIG" >/dev/null 2>&1 || return 0
 
-  local copy found
+  local copy found present
+  present=$(stock_entries_in "$CONFIG")
   for copy in "$CONFIG.bak.before-time-weather" "$BACKUP"; do
     [[ -f $copy ]] || continue
     jq -e '.bar.layout | type == "object" and all(.[]; type == "array")' "$copy" >/dev/null 2>&1 || continue
-    found=$(stock_entries_in "$copy")
+    found=$(stock_entries_in "$copy" | jq -c --argjson present "${present:-[]}" \
+      '($present | map(.entry.id)) as $here | map(select(.entry.id as $i | $here | index($i) | not))')
     [[ -n $found && $found != "[]" ]] || continue
 
     mkdir -p "$STATE_DIR"
@@ -74,7 +78,7 @@ recover_saved_from_backup() {
     next=$(mktemp "$STATE_DIR/.stock-widgets.XXXXXX")
     printf '%s\n' "$found" >"$next"
     mv -f "$next" "$SAVED"
-    echo "Recovered where the Clock, World clock and Weather were from $copy."
+    echo "Recovered where the stock widgets were from $copy."
     return 0
   done
   return 0
