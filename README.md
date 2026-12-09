@@ -21,36 +21,36 @@ Built and tested on Omarchy 4.6.
 omarchy plugin add https://github.com/coryabarnes/omarchy-time-weather --enable
 ```
 
-The widget stands in for the stock Clock, World clock and Weather items, so
-take those three off the bar. This command does that and carries their
-settings (your cities, people and clock format) over to the new widget. It
-saves a copy of your bar settings first.
+The widget stands in for the stock Clock, World clock and Weather items.
+This script takes those three off the bar and carries their settings (your
+cities, people and clock format) over to the new widget:
 
 ```bash
-cd ~/.config/omarchy && cp shell.json shell.json.bak.before-time-weather && jq '
-  def entry(id): [.bar.layout[][] | select(.id == id)][0] // {};
-  (entry("omarchy.clock") + entry("omarchy.elsewhen") + entry("omarchy.weather")
-    + entry("io.github.coryabarnes.time-weather") | del(.id)
-    | . + {id: "io.github.coryabarnes.time-weather"}) as $new
-  | .bar.layout |= with_entries(.value |= map(
-      select(.id != "io.github.coryabarnes.time-weather")
-      | if .id == "omarchy.clock" then $new
-        elif .id == "omarchy.elsewhen" or .id == "omarchy.weather" then empty
-        else . end))
-' shell.json.bak.before-time-weather > shell.json
+~/.config/omarchy/plugins/io.github.coryabarnes.time-weather/scripts/switch-bar.sh
 ```
+
+It changes only those bar entries. The new settings are written to a
+temporary file and checked before they replace `shell.json`, so the file is
+never left empty or half-written. The first time, it keeps a full copy at
+`~/.config/omarchy/shell.json.before-time-weather`, which later runs never
+overwrite. Running it again is harmless.
 
 ## Remove
 
-Put your old bar back, then remove the plugin:
+Put the stock widgets back, then remove the plugin:
 
 ```bash
-cp ~/.config/omarchy/shell.json.bak.before-time-weather ~/.config/omarchy/shell.json
+~/.config/omarchy/plugins/io.github.coryabarnes.time-weather/scripts/restore-bar.sh
 ```
 
 ```bash
 omarchy plugin remove io.github.coryabarnes.time-weather
 ```
+
+The restore script puts the Clock, World clock and Weather back where they
+were, with your cities, people and clock format as they are now. Everything
+else in your settings stays as it is today; nothing is rolled back to the
+copy from before the install.
 
 If you added the hotkeys below, delete those two lines from
 `~/.config/hypr/bindings.lua` as well.
@@ -85,12 +85,15 @@ There is a `weather` one too, and `toggle`, `open` and `close`.
 
 ## Good to know
 
+- Needs `jq` and a recent `curl`, both part of Omarchy.
+
 - The three panels are copies of Omarchy's own (see [NOTICE.md](NOTICE.md)),
   so they don't change when Omarchy updates its originals, and a large
   Omarchy update could break this plugin until it is updated.
 - It talks to the same services the stock widgets do: Open-Meteo and wttr.in
   for weather, geo.omarchy.org to find your city when none is set, and GitHub
-  for avatars when a person is written as `@handle`.
+  for avatars when a person is written as `@handle`. Every download has a
+  time limit and a size limit (1 MiB, 2 MiB for avatars).
 - The clock format entries in the Omarchy menu still set the stock clock;
   right-click this widget to change its format.
 

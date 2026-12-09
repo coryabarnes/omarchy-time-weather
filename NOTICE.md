@@ -10,3 +10,5 @@ with Omarchy. What was changed in each Panel.qml:
   settings;
 - weather: today's high/low, chance of rain, sunrise and sunset beside the
   three stock readings, and a five-day forecast (weather/Model.js too).
+- weather and elsewhen: every download is capped in size (`--max-filesize`),
+  and the combined city lookup is capped as a whole.

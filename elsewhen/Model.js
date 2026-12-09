@@ -529,7 +529,9 @@ function profilesCommand(handles) {
     'fetch() {',
     '  local tmp',
     '  tmp=$(mktemp "$dir/.fetch.XXXXXX") || return 1',
-    '  if curl -fsSL --max-time 8 --proto =https --proto-redir =https --globoff -o "$tmp" --url "$1"; then',
+    // A profile is a few kilobytes and a 96px avatar a few dozen; curl gives up
+    // on anything past 2 MiB rather than write it to the cache.
+    '  if curl -fsSL --max-time 8 --max-filesize 2097152 --proto =https --proto-redir =https --globoff -o "$tmp" --url "$1"; then',
     '    mv -f "$tmp" "$2"',
     '  else',
     '    rm -f "$tmp"',

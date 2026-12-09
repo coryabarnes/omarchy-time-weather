@@ -29,6 +29,10 @@ Panel {
   // Open-Meteo's API answers curl's default User-Agent with 403 Forbidden,
   // which leaves the forecast fetch failing and the bar widget hidden.
   // Identify the caller the way the API asks and the same query answers 200.
+  // No answer here is more than a few hundred kilobytes. curl gives up on a
+  // larger one, announced or not, so a misbehaving server cannot fill memory.
+  readonly property string maxResponseBytes: "1048576"
+
   readonly property string openMeteoUserAgent: "omarchy-shell (+https://github.com/omacom/omarchy)"
 
   function open() {
@@ -239,7 +243,7 @@ Panel {
       + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day"
       + "&forecast_days=6"
       + "&timezone=auto"
-    dailyForecastProc.command = ["curl", "-fsS", "--max-time", "5", "-A", root.openMeteoUserAgent, url]
+    dailyForecastProc.command = ["curl", "-fsS", "--max-time", "5", "--max-filesize", root.maxResponseBytes, "-A", root.openMeteoUserAgent, url]
     dailyForecastProc.running = true
   }
 
@@ -347,7 +351,7 @@ Panel {
 
   function startGeocode() {
     geocodeActiveQuery = geocodePendingQuery
-    geocodeProc.command = ["curl", "-fsS", "--max-time", "5", "-A", root.openMeteoUserAgent,
+    geocodeProc.command = ["curl", "-fsS", "--max-time", "5", "--max-filesize", root.maxResponseBytes, "-A", root.openMeteoUserAgent,
       "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + "&count=5&language=en&format=json"]
     geocodeProc.running = true
   }
@@ -412,7 +416,7 @@ Panel {
 
   Process {
     id: forecastProc
-    command: ["curl", "-fsS", "--max-time", "10", "https://wttr.in/" + root.forecastRequestQuery + "?format=j1"]
+    command: ["curl", "-fsS", "--max-time", "10", "--max-filesize", root.maxResponseBytes, "https://wttr.in/" + root.forecastRequestQuery + "?format=j1"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {
@@ -543,7 +547,7 @@ Panel {
   // this network, in weather.json's shape.
   Process {
     id: locationProc
-    command: ["curl", "-fsS", "--max-time", "4", "https://geo.omarchy.org/"]
+    command: ["curl", "-fsS", "--max-time", "4", "--max-filesize", root.maxResponseBytes, "https://geo.omarchy.org/"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: {

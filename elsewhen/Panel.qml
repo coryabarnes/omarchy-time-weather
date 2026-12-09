@@ -84,6 +84,11 @@ Panel {
     return offsetMode === "utc" ? Model.utcOffsetLabel(rowData.offsetMinutes, words) : rowData.relative
   }
 
+  // No answer here is more than a few hundred kilobytes. curl gives up on a
+  // larger one, announced or not, so a misbehaving server cannot fill memory.
+  readonly property string maxResponseBytes: "1048576"
+  readonly property string maxCombinedBytes: "8388608"
+
   // ---- state
   property var probe: ({})
   property var searchProbe: ({})
@@ -595,7 +600,7 @@ Panel {
     if (q === "" || placeCache[q] !== undefined) return
     if (placeProc.running) return
     placeProc.query = q
-    placeProc.command = ["curl", "-fsS", "--max-time", "8", Model.geocodeUrl(q)]
+    placeProc.command = ["curl", "-fsS", "--max-time", "8", "--max-filesize", root.maxResponseBytes, Model.geocodeUrl(q)]
     placeProc.running = true
   }
 
@@ -635,7 +640,8 @@ Panel {
     })
     if (missing.length === 0) { fetchWeather(); return }
     geoProc.rows = missing
-    geoProc.command = ["bash", "-c", 'for url; do curl -fsS --max-time 8 "$url"; printf "\\n\\036\\n"; done', "bash"]
+    // Each answer is capped, and so is the lot: one per city adds up.
+    geoProc.command = ["bash", "-c", 'for url; do curl -fsS --max-time 8 --max-filesize ' + root.maxResponseBytes + ' "$url"; printf "\\n\\036\\n"; done | head -c ' + root.maxCombinedBytes, "bash"]
       .concat(missing.map(function(row) { return Model.geocodeUrl(row.label) }))
     geoProc.running = true
   }
@@ -653,7 +659,7 @@ Panel {
     if (stale.length === 0) { publishFacts(); return }
     weatherProc.keys = stale
     weatherProc.points = stale.map(coordsFor)
-    weatherProc.command = ["curl", "-fsS", "--max-time", "8", Model.forecastUrl(stale.map(coordsFor))]
+    weatherProc.command = ["curl", "-fsS", "--max-time", "8", "--max-filesize", root.maxResponseBytes, Model.forecastUrl(stale.map(coordsFor))]
     weatherProc.running = true
   }
 
