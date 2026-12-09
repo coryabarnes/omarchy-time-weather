@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-09)
 
 - Sun path in the card: an arc from sunrise to sunset with the sun where it
   is now, in the weather place's own time.
