@@ -12,14 +12,13 @@ set -euo pipefail
 
 check_config
 
-stock=$(jq -c '[.bar.layout | to_entries[] | .key as $section | .value | to_entries[]
-  | select(.value.id == "omarchy.clock" or .value.id == "omarchy.elsewhen" or .value.id == "omarchy.weather")
-  | {section: $section, index: .key, entry: .value}]' "$CONFIG")
+stock=$(stock_entries_in "$CONFIG")
 mine=$(jq --arg id "$ID" '[.bar.layout[][] | select(.id == $id)] | length' "$CONFIG")
 
 if [[ $stock == "[]" ]]; then
   if (( mine > 0 )); then
-    echo "Time & Weather is already on the bar and the stock widgets are off it. Nothing to do."
+    recover_saved_from_backup
+    echo "Time & Weather is already on the bar and the stock widgets are off it."
   else
     echo "Neither Time & Weather nor the stock widgets are on the bar. Add it with:"
     echo "  omarchy plugin enable $ID"

@@ -11,6 +11,8 @@ set -euo pipefail
 
 check_config
 
+recover_saved_from_backup
+
 saved="[]"
 if [[ -s $SAVED ]] && jq -e 'type == "array"' "$SAVED" >/dev/null 2>&1; then
   saved=$(jq -c . "$SAVED")

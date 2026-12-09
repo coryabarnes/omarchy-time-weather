@@ -52,6 +52,10 @@ were, with your cities, people and clock format as they are now. Everything
 else in your settings stays as it is today; nothing is rolled back to the
 copy from before the install.
 
+If you switched your bar with the command in the version 1.1 README, the
+restore script reads where the stock widgets were, and their own settings,
+from the `shell.json.bak.before-time-weather` copy that command made.
+
 If you added the hotkeys below, delete those two lines from
 `~/.config/hypr/bindings.lua` as well.
 

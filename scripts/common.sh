@@ -45,3 +45,37 @@ replace_config() {
   chmod --reference="$CONFIG" "$next" 2>/dev/null || true
   mv -f "$next" "$CONFIG"
 }
+
+# Where the stock widgets sit in a settings file, with their full entries.
+stock_entries_in() {
+  jq -c '[.bar.layout | to_entries[] | .key as $section | .value | to_entries[]
+    | select(.value.id == "omarchy.clock" or .value.id == "omarchy.elsewhen" or .value.id == "omarchy.weather")
+    | {section: $section, index: .key, entry: .value}]' "$1" 2>/dev/null
+}
+
+# Version 1.1 switched the bar with a command in the README that kept only a
+# full copy of the old settings, shell.json.bak.before-time-weather, and
+# recorded nothing else. When nothing is recorded and the stock widgets are
+# off the bar, read where they were, and their own settings, from that copy
+# (or from this script's own first copy), and record it for restore-bar.sh.
+recover_saved_from_backup() {
+  [[ -s $SAVED ]] && jq -e 'type == "array" and length > 0' "$SAVED" >/dev/null 2>&1 && return 0
+  [[ $(stock_entries_in "$CONFIG") == "[]" ]] || return 0
+
+  local copy found
+  for copy in "$CONFIG.bak.before-time-weather" "$BACKUP"; do
+    [[ -f $copy ]] || continue
+    jq -e '.bar.layout | type == "object" and all(.[]; type == "array")' "$copy" >/dev/null 2>&1 || continue
+    found=$(stock_entries_in "$copy")
+    [[ -n $found && $found != "[]" ]] || continue
+
+    mkdir -p "$STATE_DIR"
+    local next
+    next=$(mktemp "$STATE_DIR/.stock-widgets.XXXXXX")
+    printf '%s\n' "$found" >"$next"
+    mv -f "$next" "$SAVED"
+    echo "Recovered where the Clock, World clock and Weather were from $copy."
+    return 0
+  done
+  return 0
+}
