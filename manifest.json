@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.coryabarnes.time-weather",
+  "name": "Time & Weather",
+  "version": "1.1.0",
+  "author": "coryabarnes",
+  "license": "MIT",
+  "description": "Date, time and weather in one bar item; a click opens the world clock, calendar and weather together",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Time & Weather",
+    "description": "Date, time and weather; click for the world clock, calendar and forecast in one card",
+    "category": "Time",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}
