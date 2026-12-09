@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3.0 (unreleased)
+
+- Sun path in the card: an arc from sunrise to sunset with the sun where it
+  is now, in the weather place's own time.
+- The big weather icon moves: clouds drift, rain and snow fall, a storm
+  flickers. Still when Omarchy's animations are off.
+- Settings by command, no file to edit: `showWeather`, `sunArc`,
+  `animateIcon`, `unit`, `hour24`, `refreshMinutes`, `globeEnabled`. They
+  are declared in `manifest.json` too.
+- One `unit` setting covers both the weather and the world clock.
+- The plugin's own words in all 50 Omarchy languages.
+- Tests for the weather helpers.
+
 ## 1.2.2 (2026-12-09)
 
 - Restore brings back only the stock widgets that were replaced. One you have

@@ -1,0 +1,135 @@
+import QtQuick
+import QtQuick.Shapes
+import qs.Commons
+
+// The sun's path today: an arc from sunrise to sunset over a horizon line,
+// with the sun where it is now. After dark the sun rests on the horizon at
+// the end it set at (or will rise from), dimmed.
+Item {
+  id: arc
+
+  // { hour, minute } in the place's own time, and the minute of the day there now.
+  property var sunrise: null
+  property var sunset: null
+  property real nowMinutes: 0
+  property string sunriseText: ""
+  property string sunsetText: ""
+  property color foreground: "white"
+  property color accent: "white"
+  property string fontFamily: ""
+  // False while the card is closed, so opening it sends the sun along its path.
+  property bool shown: true
+
+  readonly property real riseMinutes: sunrise ? sunrise.hour * 60 + sunrise.minute : 0
+  readonly property real setMinutes: sunset ? sunset.hour * 60 + sunset.minute : 0
+  readonly property bool known: !!sunrise && !!sunset && setMinutes > riseMinutes
+  readonly property bool up: known && nowMinutes >= riseMinutes && nowMinutes <= setMinutes
+  // 0 at sunrise, 1 at sunset; before sunrise 0, after sunset 1.
+  readonly property real progress: !known ? 0
+    : Math.max(0, Math.min(1, (nowMinutes - riseMinutes) / (setMinutes - riseMinutes)))
+  // The drawn position follows progress with a short glide.
+  property real drawn: shown ? progress : 0
+  Behavior on drawn { NumberAnimation { duration: Style.duration(300); easing.type: Easing.OutCubic } }
+
+  readonly property real sunSize: Style.space(10)
+  readonly property real radiusX: (width - sunSize * 2) / 2
+  readonly property real radiusY: skyHeight - sunSize
+  readonly property real skyHeight: height - labels.height - Style.space(6)
+  readonly property real centerX: width / 2
+  readonly property real horizonY: skyHeight
+  readonly property real angle: Math.PI * (1 + drawn)
+  // Sunrise is on the left; a right-to-left layout flips the whole item.
+  readonly property real sunX: centerX + radiusX * Math.cos(angle)
+  readonly property real sunY: horizonY + radiusY * Math.sin(angle)
+
+  implicitWidth: Style.space(190)
+  implicitHeight: Style.space(92)
+  visible: known
+
+  Shape {
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+
+    // The whole path, faint.
+    ShapePath {
+      strokeColor: Qt.rgba(arc.foreground.r, arc.foreground.g, arc.foreground.b, 0.22)
+      strokeWidth: 1.5
+      fillColor: "transparent"
+      capStyle: ShapePath.RoundCap
+      PathAngleArc {
+        centerX: arc.centerX; centerY: arc.horizonY
+        radiusX: arc.radiusX; radiusY: arc.radiusY
+        startAngle: 180; sweepAngle: 180
+      }
+    }
+
+    // The part already travelled.
+    ShapePath {
+      strokeColor: arc.up ? arc.accent : "transparent"
+      strokeWidth: 2
+      fillColor: "transparent"
+      capStyle: ShapePath.RoundCap
+      PathAngleArc {
+        centerX: arc.centerX; centerY: arc.horizonY
+        radiusX: arc.radiusX; radiusY: arc.radiusY
+        startAngle: 180; sweepAngle: Math.max(0.01, 180 * arc.drawn)
+      }
+    }
+  }
+
+  // The horizon.
+  Rectangle {
+    x: 0
+    y: arc.horizonY
+    width: parent.width
+    height: Style.spacing.hairline
+    color: arc.foreground
+    opacity: 0.22
+  }
+
+  // A soft glow, then the sun.
+  Rectangle {
+    width: arc.sunSize * 2.2
+    height: width
+    radius: width / 2
+    x: arc.sunX - width / 2
+    y: arc.sunY - height / 2
+    color: arc.accent
+    opacity: arc.up ? 0.22 : 0
+  }
+  Rectangle {
+    width: arc.sunSize
+    height: width
+    radius: width / 2
+    x: arc.sunX - width / 2
+    y: arc.sunY - height / 2
+    color: arc.up ? arc.accent : arc.foreground
+    opacity: arc.up ? 1 : 0.35
+  }
+
+  Item {
+    id: labels
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: riseLabel.implicitHeight
+
+    Text {
+      id: riseLabel
+      anchors.left: parent.left
+      textFormat: Text.PlainText
+      text: arc.sunriseText
+      color: Qt.darker(arc.foreground, 1.4)
+      font.family: arc.fontFamily
+      font.pixelSize: Style.font.bodySmall
+    }
+    Text {
+      anchors.right: parent.right
+      textFormat: Text.PlainText
+      text: arc.sunsetText
+      color: Qt.darker(arc.foreground, 1.4)
+      font.family: arc.fontFamily
+      font.pixelSize: Style.font.bodySmall
+    }
+  }
+}

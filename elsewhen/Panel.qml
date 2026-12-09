@@ -54,7 +54,9 @@ Panel {
   readonly property string offsetMode: setting("offsetMode", "home") === "utc" ? "utc" : "home"
   // Only the US measurement system means Fahrenheit.
   readonly property string autoUnits: formatLocale.measurementSystem === Locale.ImperialUSSystem ? "F" : "C"
-  readonly property string units: Model.resolveUnits(setting("units", ""), autoUnits)
+  // "units" (F or C) is the stock world clock's setting and "unit" (imperial
+  // or metric) the stock weather's; either one sets both here.
+  readonly property string units: Model.resolveUnits(setting("units", "") || ({ imperial: "F", metric: "C", f: "F", c: "C" })[String(setting("unit", "")).trim().toLowerCase()] || "", autoUnits)
   readonly property bool globeEnabled: setting("globeEnabled", true) !== false
   // Draw the globe with less in it while it moves.
   readonly property bool smoothMotion: setting("smoothMotion", true) !== false

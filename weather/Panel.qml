@@ -150,7 +150,9 @@ Panel {
   readonly property string unitCountry: String(locationState.country || "") || reportCountry
   readonly property string unitLocale: Model.measurementLocale(Quickshell.env("LC_ALL"), Quickshell.env("LC_MEASUREMENT"), Quickshell.env("LANG") || Qt.locale().name)
 
-  readonly property bool useImperial: Model.shouldUseImperial(setting("unit", ""), unitLocale, unitCountry)
+  // "unit" is the stock weather's setting and "units" the stock world
+  // clock's; either one sets both here.
+  readonly property bool useImperial: Model.shouldUseImperial(Model.unitSetting(setting("unit", ""), setting("units", "")), unitLocale, unitCountry)
 
   // Auto-refresh interval in minutes; clamped to a sane minimum.
   readonly property int refreshMinutes: Math.max(1, parseInt(setting("refreshMinutes", 15), 10) || 15)
@@ -165,6 +167,22 @@ Panel {
   // Today's high and low, chance of rain, sunrise and sunset, which only
   // Open-Meteo reports. Shown beside the three readings above when known.
   readonly property var todayExtras: Model.openMeteoToday(dailyForecastReport, Qt.formatDate(new Date(), "yyyy-MM-dd"))
+
+  // The sun's path today, drawn beside the readings. With it on show the
+  // sunrise and sunset times sit under the arc rather than among the readings.
+  readonly property bool sunArcWanted: String(setting("sunArc", true)) !== "false"
+  readonly property bool sunArcShown: sunArcWanted && !!todayExtras && !!todayExtras.sunrise && !!todayExtras.sunset
+  readonly property bool animateIcon: String(setting("animateIcon", true)) !== "false"
+  property double nowMs: Date.now()
+  readonly property real placeMinuteOfDay: Model.minuteOfDayAt(dailyForecastReport, nowMs)
+
+  Timer {
+    interval: 60000
+    repeat: true
+    running: root.opened && root.sunArcShown
+    triggeredOnStart: true
+    onTriggered: root.nowMs = Date.now()
+  }
 
   function clockText(time) {
     if (!time) return ""
@@ -187,6 +205,7 @@ Panel {
     var low = bareTempForDay(extra, "min")
     if (high !== "" && low !== "") out.push({ label: strings.t("weather.today"), value: high + " " + low })
     if (extra.rain !== "") out.push({ label: strings.t("weather.rain"), value: displayNumber(extra.rain) + "%" })
+    if (sunArcShown) return out
     if (extra.sunrise) out.push({ label: strings.t("weather.sunrise"), value: clockText(extra.sunrise) })
     if (extra.sunset) out.push({ label: strings.t("weather.sunset"), value: clockText(extra.sunset) })
     return out
@@ -644,17 +663,18 @@ Panel {
           anchors.verticalCenter: parent.verticalCenter
           spacing: Style.space(16)
 
-          Text {
+          WeatherIcon {
             id: heroIcon
-            textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 5
             text: root.label || "—"
+            motion: Model.iconMotion(root.label)
+            animated: root.animateIcon && root.opened
             color: root.bar.foreground
-            font.family: root.bar.fontFamily
+            fontFamily: root.bar.fontFamily
             // Decorative condition emoji; intentionally larger than the
             // Style.font.* scale's displayLarge (28).
-            font.pixelSize: 64
+            pixelSize: 64
           }
 
           Row {
@@ -685,6 +705,24 @@ Panel {
               anchors.topMargin: Style.space(10)
             }
           }
+        }
+
+        // The sun's path, in the room between the temperature and the readings.
+        SunArc {
+          id: sunArc
+          readonly property real room: heroRight.x - (heroLeft.x + heroLeft.width)
+          visible: root.sunArcShown && !!root.current && room >= implicitWidth + Style.space(40)
+          x: heroLeft.x + heroLeft.width + (room - width) / 2
+          anchors.verticalCenter: parent.verticalCenter
+          sunrise: root.todayExtras ? root.todayExtras.sunrise : null
+          sunset: root.todayExtras ? root.todayExtras.sunset : null
+          nowMinutes: root.placeMinuteOfDay
+          sunriseText: root.todayExtras ? root.clockText(root.todayExtras.sunrise) : ""
+          sunsetText: root.todayExtras ? root.clockText(root.todayExtras.sunset) : ""
+          foreground: root.bar.foreground
+          accent: Commons.Color.accent
+          fontFamily: root.bar.fontFamily
+          shown: root.opened
         }
 
         Column {

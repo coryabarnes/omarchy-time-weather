@@ -41,13 +41,16 @@ BarWidget {
   }
 
   readonly property var weather: weatherLoader.item
+  // "showWeather": false keeps the bar to the date and time; the card still
+  // has the forecast.
+  readonly property bool showWeather: String(setting("showWeather", true)) !== "false"
   readonly property string weatherText: {
-    if (!weather || weather.label === "") return ""
+    if (!showWeather || !weather || weather.label === "") return ""
     return weather.reportTempNum !== "" ? weather.label + " " + weather.reportTempNum + "°" : weather.label
   }
   readonly property var verticalLines: {
     var lines = formatted(displayDate).split("\n")
-    if (weather && weather.label !== "") lines.push(weather.label)
+    if (showWeather && weather && weather.label !== "") lines.push(weather.label)
     return lines
   }
   readonly property string labelText: weatherText !== ""

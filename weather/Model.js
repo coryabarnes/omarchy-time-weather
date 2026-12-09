@@ -301,6 +301,40 @@ function iconForCode(code, night) {
   }
 }
 
+// How the big icon moves (see WeatherIcon.qml), from the glyph on show.
+function iconMotion(icon) {
+  if (!icon) return ""
+  function any(codes) {
+    for (var i = 0; i < codes.length; ++i)
+      if (icon === iconForCode(codes[i], false) || icon === iconForCode(codes[i], true)) return true
+    return false
+  }
+  if (icon === iconForCode(113, false)) return "sun"
+  if (icon === iconForCode(113, true)) return "moon"
+  if (any([200])) return "storm"
+  if (any([179, 329])) return "snow"
+  if (any([176, 182, 266])) return "rain"
+  return "cloud"
+}
+
+// The minute of the day at the forecast's place: Open-Meteo says how far its
+// clock is from UTC. Without that, this machine's own time.
+function minuteOfDayAt(dailyForecastReport, nowMs) {
+  var offset = dailyForecastReport ? Number(dailyForecastReport.utc_offset_seconds) : NaN
+  var date = new Date(nowMs)
+  if (isNaN(offset)) return date.getHours() * 60 + date.getMinutes()
+  var minutes = Math.floor(nowMs / 60000 + offset / 60) % 1440
+  return minutes < 0 ? minutes + 1440 : minutes
+}
+
+// Either spelling of the units setting, as "imperial", "metric" or "".
+function unitSetting(unit, units) {
+  var value = normalizedUnit(unit) || normalizedUnit(units)
+  if (value === "f" || value === "imperial") return "imperial"
+  if (value === "c" || value === "metric") return "metric"
+  return ""
+}
+
 if (typeof module !== "undefined") {
   module.exports = {
     parseLocationFile: parseLocationFile,
@@ -329,7 +363,11 @@ if (typeof module !== "undefined") {
     bareTempForDay: bareTempForDay,
     dayIcon: dayIcon,
     iconForOpenMeteoCode: iconForOpenMeteoCode,
-    iconForCode: iconForCode
+    iconForCode: iconForCode,
+    iconMotion: iconMotion,
+    minuteOfDayAt: minuteOfDayAt,
+    unitSetting: unitSetting,
+    openMeteoToday: openMeteoToday
   }
 }
 
