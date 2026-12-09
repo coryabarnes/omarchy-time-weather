@@ -40,7 +40,20 @@ cd ~/.config/omarchy && cp shell.json shell.json.bak.before-time-weather && jq '
 ' shell.json.bak.before-time-weather > shell.json
 ```
 
-To go back, copy `shell.json.bak.before-time-weather` over `shell.json`.
+## Remove
+
+Put your old bar back, then remove the plugin:
+
+```bash
+cp ~/.config/omarchy/shell.json.bak.before-time-weather ~/.config/omarchy/shell.json
+```
+
+```bash
+omarchy plugin remove io.github.coryabarnes.time-weather
+```
+
+If you added the hotkeys below, delete those two lines from
+`~/.config/hypr/bindings.lua` as well.
 
 ## Using it
 
