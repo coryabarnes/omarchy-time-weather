@@ -36,7 +36,7 @@ Cory picked 1.
   starts today, so last night's sunset is taken as today's sunset. That's off by a minute or
   two at most, and it saves changing the request. *(Claude's call.)*
 - **The moon** is the world clock's `MoonDot`, drawn in tonight's phase from
-  `GlobeModel.moonPhase`, the same size as the sun. Its travelled path and soft glow use the
+  `GlobeModel.moonPhase`, the same size as the sun. Its traveled path and soft glow use the
   theme's foreground color instead of the accent, so night looks cooler than day.
   *(Claude's call.)*
 - **The labels** switch to the sunset time on the left and the sunrise time on the right.

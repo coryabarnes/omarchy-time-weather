@@ -15,7 +15,7 @@
 - No new network requests or data sources. Tomorrow's sunrise comes from the forecast already fetched (`forecast_days=6`).
 - Before dawn, last night's sunset is today's sunset.
 - The moon is `elsewhen/MoonDot.qml`, the same size as the sun. Its phase comes from `GlobeModel.moonPhase(ms)`.
-- At night, the moon's travelled path and glow use the theme foreground, never the accent.
+- At night, the moon's traveled path and glow use the theme foreground, never the accent.
 - The labels read sunset time on the left and sunrise time on the right.
 - Missing data falls back to today's dimmed sun on the horizon.
 - The sun/moon swap uses the arc's existing 300 ms glide (`Style.duration(300)`).
@@ -112,7 +112,7 @@ git commit -m "Night arc math: progress from sunset to the next sunrise"
 - [ ] **Step 1: The night mode in `SunArc.qml`**
 
 `import "Model.js" as Model` and `import "../elsewhen"`. Add `readonly property var night: Model.nightArc(riseMinutes, setMinutes, nextSunrise ? nextSunrise.hour * 60 + nextSunrise.minute : null, nowMinutes)`. `progress` becomes `night ? night.progress : <today's formula>`, so `drawn`, its glide and the "opening the card sends it along its path" behavior carry over unchanged. At night:
-- **The travelled path:** foreground at 0.55 opacity, not transparent.
+- **The traveled path:** foreground at 0.55 opacity, not transparent.
 - **The sun:** both sun rectangles fade to 0 with a 300 ms `Behavior on opacity`.
 - **The moon:** a `MoonDot` the size of the sun, centered at `(sunX, sunY)`, `color: arc.foreground`, `phase: arc.moonPhase`, faded in the same way.
 - **The glow:** foreground at 0.12 instead of the accent's 0.22.

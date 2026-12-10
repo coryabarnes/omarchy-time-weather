@@ -87,7 +87,7 @@ Item {
     }
   }
 
-  // The part already travelled: the sun's in the accent by day, the moon's in
+  // The part already traveled: the sun's in the accent by day, the moon's in
   // the foreground at night. Each fades out where it is as the other fades in.
   Shape {
     anchors.fill: parent
@@ -161,7 +161,7 @@ Item {
     radius: width / 2
     x: arc.sunX - width / 2
     y: arc.sunY - height / 2
-    color: arc.up ? arc.accent : arc.foreground
+    color: arc.up || arc.night ? arc.accent : arc.foreground
     opacity: arc.night ? 0 : arc.up ? 1 : 0.35
     Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
   }

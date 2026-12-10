@@ -177,10 +177,12 @@ Panel {
   property double nowMs: Date.now()
   readonly property real placeMinuteOfDay: Model.minuteOfDayAt(dailyForecastReport, nowMs)
 
+  // Runs while the card is closed too, so opening it at night doesn't catch the
+  // arc still showing the afternoon's sun.
   Timer {
     interval: 60000
     repeat: true
-    running: root.opened && root.sunArcShown
+    running: root.sunArcShown
     triggeredOnStart: true
     onTriggered: root.nowMs = Date.now()
   }
