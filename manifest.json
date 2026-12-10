@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.coryabarnes.time-weather",
   "name": "Time & Weather",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "author": "coryabarnes",
   "license": "MIT",
   "description": "Date, time and weather in one bar item; a click opens the world clock, calendar and weather together",

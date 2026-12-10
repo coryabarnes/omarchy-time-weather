@@ -7,6 +7,7 @@ import qs.Commons as Commons
 import qs.Ui
 import ".."
 import "Model.js" as Model
+import "../elsewhen/GlobeModel.js" as GlobeModel
 
 Panel {
   id: root
@@ -719,6 +720,9 @@ Panel {
           nowMinutes: root.placeMinuteOfDay
           sunriseText: root.todayExtras ? root.clockText(root.todayExtras.sunrise) : ""
           sunsetText: root.todayExtras ? root.clockText(root.todayExtras.sunset) : ""
+          nextSunrise: root.todayExtras ? root.todayExtras.nextSunrise : null
+          nextSunriseText: root.todayExtras && root.todayExtras.nextSunrise ? root.clockText(root.todayExtras.nextSunrise) : ""
+          moonPhase: GlobeModel.moonPhase(root.nowMs)
           foreground: root.bar.foreground
           accent: Commons.Color.accent
           fontFamily: root.bar.fontFamily
