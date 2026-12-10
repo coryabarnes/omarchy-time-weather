@@ -50,8 +50,6 @@ Item {
   Component.onCompleted: if (night) nightProgress = night.progress
   property real moonDrawn: shown ? nightProgress : 0
   Behavior on moonDrawn { NumberAnimation { duration: Style.duration(300); easing.type: Easing.OutCubic } }
-  // Where the travelled path ends: the moon's place at night, else the sun's.
-  readonly property real drawn: night ? moonDrawn : sunDrawn
 
   readonly property real sunSize: Style.space(10)
   readonly property real radiusX: (width - sunSize * 2) / 2
@@ -87,19 +85,41 @@ Item {
         startAngle: 180; sweepAngle: 180
       }
     }
+  }
 
-    // The part already travelled.
+  // The part already travelled: the sun's in the accent by day, the moon's in
+  // the foreground at night. Each fades out where it is as the other fades in.
+  Shape {
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    opacity: arc.up ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
     ShapePath {
-      strokeColor: arc.up ? arc.accent
-        : arc.night ? Qt.rgba(arc.foreground.r, arc.foreground.g, arc.foreground.b, 0.55)
-        : "transparent"
+      strokeColor: arc.accent
       strokeWidth: 2
       fillColor: "transparent"
       capStyle: ShapePath.RoundCap
       PathAngleArc {
         centerX: arc.centerX; centerY: arc.horizonY
         radiusX: arc.radiusX; radiusY: arc.radiusY
-        startAngle: 180; sweepAngle: Math.max(0.01, 180 * arc.drawn)
+        startAngle: 180; sweepAngle: Math.max(0.01, 180 * arc.sunDrawn)
+      }
+    }
+  }
+  Shape {
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    opacity: arc.night ? 0.55 : 0
+    Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
+    ShapePath {
+      strokeColor: arc.foreground
+      strokeWidth: 2
+      fillColor: "transparent"
+      capStyle: ShapePath.RoundCap
+      PathAngleArc {
+        centerX: arc.centerX; centerY: arc.horizonY
+        radiusX: arc.radiusX; radiusY: arc.radiusY
+        startAngle: 180; sweepAngle: Math.max(0.01, 180 * arc.moonDrawn)
       }
     }
   }
@@ -114,15 +134,26 @@ Item {
     opacity: 0.22
   }
 
-  // A soft glow, then the sun, or at night the moon.
+  // A soft glow behind each, then the sun, or at night the moon.
   Rectangle {
     width: arc.sunSize * 2.2
     height: width
     radius: width / 2
-    x: (arc.night ? arc.moonX : arc.sunX) - width / 2
-    y: (arc.night ? arc.moonY : arc.sunY) - height / 2
-    color: arc.night ? arc.foreground : arc.accent
-    opacity: arc.night ? 0.12 : arc.up ? 0.22 : 0
+    x: arc.sunX - width / 2
+    y: arc.sunY - height / 2
+    color: arc.accent
+    opacity: arc.up ? 0.22 : 0
+    Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
+  }
+  Rectangle {
+    width: arc.sunSize * 2.2
+    height: width
+    radius: width / 2
+    x: arc.moonX - width / 2
+    y: arc.moonY - height / 2
+    color: arc.foreground
+    opacity: arc.night ? 0.12 : 0
+    Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
   }
   Rectangle {
     width: arc.sunSize
@@ -142,6 +173,7 @@ Item {
     color: arc.foreground
     phase: arc.moonPhase
     opacity: arc.night ? 1 : 0
+    visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: Style.duration(300) } }
   }
 
