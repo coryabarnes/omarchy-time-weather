@@ -50,4 +50,29 @@ assert.strictEqual(today.rain, "2")
 assert.strictEqual(Model.openMeteoToday(report, "2026-12-25"), null)
 assert.strictEqual(Model.openMeteoToday(null, "2026-12-09"), null)
 
+// openMeteoToday: tomorrow's sunrise rides along for the night arc.
+assert.deepStrictEqual(today.nextSunrise, { hour: 7, minute: 18 })
+assert.strictEqual(Model.openMeteoToday(report, "2026-12-10").nextSunrise, null)
+
+// nightArc: progress through the night from sunset to the next sunrise.
+// rise 7:17 = 437, set 17:36 = 1056, next rise 7:18 = 438; night is 822 minutes after sunset.
+assert.strictEqual(Model.nightArc(437, 1056, 438, 720), null)          // midday
+assert.strictEqual(Model.nightArc(437, 1056, 438, 1056), null)         // the sunset minute is still day
+assert.strictEqual(Model.nightArc(437, 1056, 438, 437), null)          // the sunrise minute is day
+const dusk = Model.nightArc(437, 1056, 438, 1057)
+assert.ok(dusk.progress > 0 && dusk.progress < 0.01)
+assert.strictEqual(dusk.fromMinutes, 1056); assert.strictEqual(dusk.toMinutes, 438)
+assert.ok(Math.abs(Model.nightArc(437, 1056, 438, 1260).progress - 204 / 822) < 1e-9)
+// Before dawn: last night's sunset is today's, and the night ends at today's sunrise.
+const lateNight = Model.nightArc(437, 1056, 438, 1439).progress
+const earlyMorning = Model.nightArc(437, 1056, 438, 1).progress
+assert.ok(Math.abs(earlyMorning - lateNight) < 0.005)                  // midnight doesn't jump
+const dawn = Model.nightArc(437, 1056, 438, 400)
+assert.ok(Math.abs(dawn.progress - (384 + 400) / 821) < 1e-9)
+assert.strictEqual(dawn.fromMinutes, 1056); assert.strictEqual(dawn.toMinutes, 437)
+// Fall back to the dimmed sun.
+assert.strictEqual(Model.nightArc(437, 1056, null, 1200), null)        // no tomorrow in the forecast
+assert.strictEqual(Model.nightArc(437, 437, 438, 1200), null)          // polar day or night
+assert.strictEqual(Model.nightArc(NaN, 1056, 438, 1200), null)
+
 console.log("Model helpers: all passed")

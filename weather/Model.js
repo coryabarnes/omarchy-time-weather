@@ -367,7 +367,8 @@ if (typeof module !== "undefined") {
     iconMotion: iconMotion,
     minuteOfDayAt: minuteOfDayAt,
     unitSetting: unitSetting,
-    openMeteoToday: openMeteoToday
+    openMeteoToday: openMeteoToday,
+    nightArc: nightArc
   }
 }
 
@@ -396,6 +397,33 @@ function openMeteoToday(dailyForecastReport, todayString) {
     mintempF: minC === null ? "" : roundedTemp(celsiusToFahrenheit(minC)),
     rain: rain === null ? "" : String(Math.round(Number(rain))),
     sunrise: clock(at(daily.sunrise)),
-    sunset: clock(at(daily.sunset))
+    sunset: clock(at(daily.sunset)),
+    nextSunrise: clock(daily.sunrise && daily.sunrise[i + 1] !== undefined ? daily.sunrise[i + 1] : null)
+  }
+}
+
+// How far through the night it is, from sunset to the next sunrise, all in
+// minutes of the day. Before dawn the night began at yesterday's sunset, which
+// we take to be today's. Null by day, or when the times are missing or odd.
+function nightArc(riseMinutes, setMinutes, nextRiseMinutes, nowMinutes) {
+  function ok(value) { return typeof value === "number" && isFinite(value) }
+  if (!ok(riseMinutes) || !ok(setMinutes) || !ok(nowMinutes) || setMinutes <= riseMinutes) return null
+
+  var to
+  if (nowMinutes > setMinutes) {
+    if (!ok(nextRiseMinutes)) return null
+    to = nextRiseMinutes
+  } else if (nowMinutes < riseMinutes) {
+    to = riseMinutes
+  } else {
+    return null
+  }
+
+  var length = (1440 - setMinutes) + to
+  var elapsed = nowMinutes > setMinutes ? nowMinutes - setMinutes : (1440 - setMinutes) + nowMinutes
+  return {
+    progress: Math.max(0, Math.min(1, elapsed / length)),
+    fromMinutes: setMinutes,
+    toMinutes: to
   }
 }
